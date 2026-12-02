@@ -33,17 +33,17 @@ if ($Version) {
     $fullVersion = $prefix
 }
 else {
-    $arguments = @($repository, '/config', (Join-Path $repository 'GitVersion.yml'), '/output', 'json', '/verbosity', 'Quiet', '/nofetch', '/nonormalize', '/nocache')
-    if ($Mode -eq 'Release') { $arguments += @('/overrideconfig', "increment=$Bump") }
+    $arguments = @($repository, '--config', (Join-Path $repository 'GitVersion.yml'), '--output', 'json', '--verbosity', 'Quiet', '--no-fetch', '--no-normalize', '--no-cache')
+    if ($Mode -eq 'Release') { $arguments += @('--override-config', "calculation.increment=$Bump") }
     Push-Location (Join-Path $PSScriptRoot '../..')
     try {
         $json = & dotnet tool run dotnet-gitversion -- @arguments
-        if ($LASTEXITCODE -ne 0) { throw "GitVersion failed. Run dotnet tool restore and use a full Git checkout (fetch-depth: 0). $($json -join "`n")" }
+        if ($LASTEXITCODE -ne 0) { throw "GitVersion CLI failed with exit code $LASTEXITCODE. $($json -join "`n")" }
     }
     finally { Pop-Location }
     $calculated = $json -join "`n" | ConvertFrom-Json
     $prefix = (ConvertTo-ReleaseVersion "$($calculated.Major).$($calculated.Minor).$($calculated.Patch)").ToString(3)
-    $suffix = if ($Mode -eq 'Release') { '' } else { [string]$calculated.PreReleaseTag }
+    $suffix = if ($Mode -eq 'Release') { '' } else { [string]$calculated.PreReleaseLabel }
     $fullVersion = if ($suffix) { "$prefix-$suffix" } else { $prefix }
 }
 
