@@ -831,11 +831,12 @@ M02
             </p>
           </div>
           <p>
-            With Okuma framing enabled, the program-name header is always
-            followed by a pause of at least <strong>500 ms</strong> (or the line
-            delay, if longer) so the controller can create the program. If the
-            program already exists, the controller asks whether to overwrite it
-            and sends XOFF; with XON/XOFF enabled, sending stays paused until
+            With Okuma framing enabled, the program-name header is sent as the
+            first row and uses the same configured line delay as every other
+            row. Framing does not add a separate pause, so it behaves like a
+            file that already contains its header and closing marker. If the
+            program already exists, the controller asks whether to overwrite
+            it and sends XOFF; with XON/XOFF enabled, sending stays paused until
             the operator answers and the controller sends XON.
           </p>
         </section>
