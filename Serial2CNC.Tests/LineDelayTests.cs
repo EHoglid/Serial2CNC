@@ -107,11 +107,18 @@ public sealed class LineDelayTests : IDisposable
         {
             Host = "127.0.0.1", Port = ((IPEndPoint)listener.LocalEndpoint).Port, UseXonXoff = true
         };
+        var xoffReceived = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var acceptance = listener.AcceptTcpClientAsync(timeout.Token);
-        await using var transport = new TcpLineTransport(options);
+        await using var transport = new TcpLineTransport(options, status =>
+        {
+            if (status == "Receiving XOFF...")
+            {
+                xoffReceived.TrySetResult();
+            }
+        });
         var sending = new CncTransferEngine().SendAsync(transport, new TransferOptions
         {
-            FilePath = _file, SendDelayMs = 0, UseOsp7000lFraming = true, ProgramName = "PART.MIN"
+            FilePath = _file, SendDelayMs = 500, UseOsp7000lFraming = true, ProgramName = "PART.MIN"
         }, _ => { }, timeout.Token);
 
         using var machine = await acceptance;
@@ -120,11 +127,12 @@ public sealed class LineDelayTests : IDisposable
         await stream.ReadExactlyAsync(header, timeout.Token);
         Assert.Equal("$PART.MIN%\r\n", System.Text.Encoding.ASCII.GetString(header));
         stream.WriteByte(0x13);
+        await xoffReceived.Task.WaitAsync(timeout.Token);
 
-        var overwritePrompt = Task.Delay(1500, timeout.Token);
         var firstByte = new byte[1];
         var earlyRead = stream.ReadAsync(firstByte, timeout.Token).AsTask();
-        Assert.Same(overwritePrompt, await Task.WhenAny(overwritePrompt, earlyRead));
+        await Task.Delay(150, timeout.Token);
+        Assert.False(earlyRead.IsCompleted, "Program data was sent while XOFF was active.");
 
         stream.WriteByte(0x11);
         Assert.Equal(1, await earlyRead);
