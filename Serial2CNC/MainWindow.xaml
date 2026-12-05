@@ -297,7 +297,7 @@
                     <TextBox x:Name="ProgramNameTextBox"
                              Text="{Binding ProgramName, UpdateSourceTrigger=PropertyChanged}"
                              IsReadOnly="{Binding IsProgramNameReadOnly}"
-                             ToolTip="Leave empty to auto-generate from file name as UPPERCASE .MIL"
+                             ToolTip="Leave empty to auto-generate from file name as UPPERCASE .MIN"
                              materialDesign:HintAssist.Hint="Optional program name"
                              MouseDoubleClick="ProgramNameTextBox_MouseDoubleClick"
                              LostKeyboardFocus="ProgramNameTextBox_LostKeyboardFocus">

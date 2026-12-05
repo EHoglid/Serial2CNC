@@ -54,7 +54,7 @@ application writes. To inspect timing, compare timestamps of outbound TCP data
 packets rather than **Follow TCP Stream**. The delay is a minimum application-side
 pause, not a real-time guarantee of packet arrival or CNC processing.
 
-With OSP7000L framing enabled, the program header (`$NAME.MIL%`) is sent as the
+With OSP7000L framing enabled, the program header (`$NAME.MIN%`) is sent as the
 first row and uses the same configured line delay as every other row. Framing
 does not add a separate pause, so an automatically framed transfer has the same
 row timing as a file that already contains its header and closing marker. If

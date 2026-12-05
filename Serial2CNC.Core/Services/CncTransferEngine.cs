@@ -102,6 +102,6 @@ public sealed class CncTransferEngine
         }
 
         var name = Path.GetFileNameWithoutExtension(transfer.FilePath);
-        return $"{name}.MIL".ToUpperInvariant();
+        return $"{name}.MIN".ToUpperInvariant();
     }
 }

@@ -27,10 +27,10 @@ public sealed class LineDelayTests : IDisposable
         await using var transport = new RecordingTransport();
         await new CncTransferEngine().SendAsync(transport, new TransferOptions
         {
-            FilePath = _file, SendDelayMs = delayMs, UseOsp7000lFraming = framing, ProgramName = "PART.MIL"
+            FilePath = _file, SendDelayMs = delayMs, UseOsp7000lFraming = framing, ProgramName = "PART.MIN"
         }, _ => { }, CancellationToken.None);
 
-        string[] expected = framing ? ["$PART.MIL%", "G01 X1", "G01 X2", "M30", "%"] : ["G01 X1", "G01 X2", "M30"];
+        string[] expected = framing ? ["$PART.MIN%", "G01 X1", "G01 X2", "M30", "%"] : ["G01 X1", "G01 X2", "M30"];
         Assert.Equal(expected, transport.Lines);
         for (var index = 1; index < transport.Timestamps.Count; index++)
         {
@@ -71,7 +71,7 @@ public sealed class LineDelayTests : IDisposable
         await using var transport = new RecordingTransport();
         await new CncTransferEngine().SendAsync(transport, new TransferOptions
         {
-            FilePath = _file, SendDelayMs = 20, UseOsp7000lFraming = true, ProgramName = "PART.MIL"
+            FilePath = _file, SendDelayMs = 20, UseOsp7000lFraming = true, ProgramName = "PART.MIN"
         }, _ => { }, CancellationToken.None);
 
         var headerGap = Stopwatch.GetElapsedTime(transport.Timestamps[0], transport.Timestamps[1]);
@@ -85,6 +85,19 @@ public sealed class LineDelayTests : IDisposable
     }
 
     [Fact]
+    public async Task OspFramingDefaultsProgramNameToMinExtension()
+    {
+        await using var transport = new RecordingTransport();
+        await new CncTransferEngine().SendAsync(transport, new TransferOptions
+        {
+            FilePath = _file, UseOsp7000lFraming = true
+        }, _ => { }, CancellationToken.None);
+
+        var expectedName = $"{Path.GetFileNameWithoutExtension(_file).ToUpperInvariant()}.MIN";
+        Assert.Equal($"${expectedName}%", transport.Lines[0]);
+    }
+
+    [Fact]
     public async Task TcpTransferHoldsProgramLinesWhileOkumaSendsXoffAfterHeader()
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
@@ -94,24 +107,32 @@ public sealed class LineDelayTests : IDisposable
         {
             Host = "127.0.0.1", Port = ((IPEndPoint)listener.LocalEndpoint).Port, UseXonXoff = true
         };
+        var xoffReceived = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var acceptance = listener.AcceptTcpClientAsync(timeout.Token);
-        await using var transport = new TcpLineTransport(options);
+        await using var transport = new TcpLineTransport(options, status =>
+        {
+            if (status == "Receiving XOFF...")
+            {
+                xoffReceived.TrySetResult();
+            }
+        });
         var sending = new CncTransferEngine().SendAsync(transport, new TransferOptions
         {
-            FilePath = _file, SendDelayMs = 100, UseOsp7000lFraming = true, ProgramName = "PART.MIL"
+            FilePath = _file, SendDelayMs = 500, UseOsp7000lFraming = true, ProgramName = "PART.MIN"
         }, _ => { }, timeout.Token);
 
         using var machine = await acceptance;
         var stream = machine.GetStream();
         var header = new byte[12];
         await stream.ReadExactlyAsync(header, timeout.Token);
-        Assert.Equal("$PART.MIL%\r\n", System.Text.Encoding.ASCII.GetString(header));
+        Assert.Equal("$PART.MIN%\r\n", System.Text.Encoding.ASCII.GetString(header));
         stream.WriteByte(0x13);
+        await xoffReceived.Task.WaitAsync(timeout.Token);
 
-        var overwritePrompt = Task.Delay(1500, timeout.Token);
         var firstByte = new byte[1];
         var earlyRead = stream.ReadAsync(firstByte, timeout.Token).AsTask();
-        Assert.Same(overwritePrompt, await Task.WhenAny(overwritePrompt, earlyRead));
+        await Task.Delay(150, timeout.Token);
+        Assert.False(earlyRead.IsCompleted, "Program data was sent while XOFF was active.");
 
         stream.WriteByte(0x11);
         Assert.Equal(1, await earlyRead);
