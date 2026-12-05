@@ -54,11 +54,13 @@ application writes. To inspect timing, compare timestamps of outbound TCP data
 packets rather than **Follow TCP Stream**. The delay is a minimum application-side
 pause, not a real-time guarantee of packet arrival or CNC processing.
 
-With OSP7000L framing enabled, the program header (`$NAME.MIN%`) is always
-followed by a pause of at least 500 ms (or the line delay, if longer). This
-gives the control time to create the file. If the program already exists, the
-control prompts to overwrite and sends XOFF; with XON/XOFF enabled, sending
-stays paused until the operator answers and the control sends XON.
+With OSP7000L framing enabled, the program header (`$NAME.MIN%`) is sent as the
+first row and uses the same configured line delay as every other row. Framing
+does not add a separate pause, so an automatically framed transfer has the same
+row timing as a file that already contains its header and closing marker. If
+the program already exists, the control prompts to overwrite and sends XOFF;
+with XON/XOFF enabled, sending stays paused until the operator answers and the
+control sends XON.
 
 ### Built-in web application
 

@@ -7,9 +7,6 @@ namespace Serial2CNC.Services;
 
 public sealed class CncTransferEngine
 {
-    // The OSP needs time to create the file (or prompt for overwrite and raise XOFF) after the header.
-    public const int OspHeaderDelayMs = 500;
-
     public async Task SendAsync(
         ILineTransport transport,
         TransferOptions transfer,
@@ -49,13 +46,9 @@ public sealed class CncTransferEngine
                 Line = line
             });
 
-            var delayMs = transfer.UseOsp7000lFraming && i == 0
-                ? Math.Max(OspHeaderDelayMs, transfer.SendDelayMs)
-                : transfer.SendDelayMs;
-
-            if (delayMs > 0 && i < payloadLines.Count - 1)
+            if (transfer.SendDelayMs > 0 && i < payloadLines.Count - 1)
             {
-                await DelayAtLeastAsync(sentAt, TimeSpan.FromMilliseconds(delayMs), cancellationToken);
+                await DelayAtLeastAsync(sentAt, TimeSpan.FromMilliseconds(transfer.SendDelayMs), cancellationToken);
             }
         }
 

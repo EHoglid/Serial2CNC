@@ -66,7 +66,7 @@ public sealed class LineDelayTests : IDisposable
     }
 
     [Fact]
-    public async Task OspFramingWaitsAfterHeaderBeforeProgramLines()
+    public async Task OspFramingUsesConfiguredDelayAfterHeader()
     {
         await using var transport = new RecordingTransport();
         await new CncTransferEngine().SendAsync(transport, new TransferOptions
@@ -75,11 +75,13 @@ public sealed class LineDelayTests : IDisposable
         }, _ => { }, CancellationToken.None);
 
         var headerGap = Stopwatch.GetElapsedTime(transport.Timestamps[0], transport.Timestamps[1]);
-        Assert.True(headerGap.TotalMilliseconds >= CncTransferEngine.OspHeaderDelayMs,
-            $"First program line followed the header after {headerGap.TotalMilliseconds:F2} ms.");
+        Assert.True(headerGap.TotalMilliseconds >= 20,
+            $"First program line followed the header after {headerGap.TotalMilliseconds:F2} ms; configured delay is 20 ms.");
+        Assert.True(headerGap.TotalMilliseconds < 400,
+            $"Framing added an unexpected pause after the header ({headerGap.TotalMilliseconds:F2} ms).");
         var lineGap = Stopwatch.GetElapsedTime(transport.Timestamps[1], transport.Timestamps[2]);
-        Assert.True(lineGap.TotalMilliseconds < CncTransferEngine.OspHeaderDelayMs,
-            "The header delay must not apply to normal program lines.");
+        Assert.True(lineGap.TotalMilliseconds >= 20,
+            $"Second program line followed after {lineGap.TotalMilliseconds:F2} ms; configured delay is 20 ms.");
     }
 
     [Fact]
