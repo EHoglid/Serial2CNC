@@ -54,7 +54,7 @@ application writes. To inspect timing, compare timestamps of outbound TCP data
 packets rather than **Follow TCP Stream**. The delay is a minimum application-side
 pause, not a real-time guarantee of packet arrival or CNC processing.
 
-With OSP7000L framing enabled, the program header (`$NAME.MIL%`) is always
+With OSP7000L framing enabled, the program header (`$NAME.MIN%`) is always
 followed by a pause of at least 500 ms (or the line delay, if longer). This
 gives the control time to create the file. If the program already exists, the
 control prompts to overwrite and sends XOFF; with XON/XOFF enabled, sending

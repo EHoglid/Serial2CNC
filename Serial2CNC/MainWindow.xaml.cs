@@ -305,7 +305,7 @@ namespace Serial2CNC
             }
 
             ViewModel.FilePath = dialog.FileName;
-            ViewModel.ProgramName = $"{Path.GetFileNameWithoutExtension(dialog.FileName)}.MIL".ToUpperInvariant();
+            ViewModel.ProgramName = $"{Path.GetFileNameWithoutExtension(dialog.FileName)}.MIN".ToUpperInvariant();
         }
 
         private async Task StartAsync()

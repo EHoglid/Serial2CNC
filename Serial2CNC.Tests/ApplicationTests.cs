@@ -165,7 +165,7 @@ public sealed class ApplicationTests : IAsyncLifetime
             {
                 UseTcp = false,
                 FilePath = @"C:\Programs\part.nc",
-                ProgramName = "PART.MIL",
+                ProgramName = "PART.MIN",
                 SendDelay = "25",
                 TcpHost = "192.168.1.12",
                 TcpPort = "1234",

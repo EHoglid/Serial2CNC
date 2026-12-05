@@ -14,7 +14,7 @@ public sealed class MainWindowViewModelTests
     {
         var form = new TransferFormValues
         {
-            UseTcp = false, FilePath = @"C:\CNCPrograms\part.nc", ProgramName = "PART.MIL",
+            UseTcp = false, FilePath = @"C:\CNCPrograms\part.nc", ProgramName = "PART.MIN",
             SendDelay = "42", TcpHost = "192.168.1.10", TcpPort = "4001",
             TcpUseXonXoff = false, ComPort = "COM7", BaudRate = "19200", DataBits = "7",
             Parity = "Even", StopBits = "Two", Handshake = "XOnXOff", UseOsp7000lFraming = false
